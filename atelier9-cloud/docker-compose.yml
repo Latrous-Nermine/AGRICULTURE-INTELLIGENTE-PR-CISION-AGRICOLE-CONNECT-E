@@ -1,0 +1,83 @@
+version: '3.8'
+
+services:
+  # Broker MQTT
+  mosquitto:
+    image: eclipse-mosquitto:latest
+    container_name: mosquitto-broker
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - mosquitto-data:/mosquitto/data
+      - mosquitto-logs:/mosquitto/log
+      - ./mosquitto/config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    environment:
+      - TZ=Europe/Paris
+    networks:
+      - iot-network
+    restart: unless-stopped
+
+
+
+  # Node-RED pour orchestration
+  node-red:
+    image: nodered/node-red:latest
+    container_name: node-red
+    ports:
+      - "1880:1880"
+    volumes:
+      - nodered-data:/data
+    environment:
+      - TZ=Europe/Paris
+    depends_on:
+      - mosquitto
+    networks:
+      - iot-network
+    restart: unless-stopped
+
+  # InfluxDB pour stockage de séries temporelles
+  influxdb:
+    image: influxdb:latest
+    container_name: influxdb
+    ports:
+      - "8086:8086"
+    volumes:
+      - influx-data:/var/lib/influxdb
+    environment:
+      INFLUXDB_DB: agriculture
+      INFLUXDB_ADMIN_USER: admin
+      INFLUXDB_ADMIN_PASSWORD: admin123
+      INFLUXDB_HTTP_AUTH_ENABLED: "true"
+    networks:
+      - iot-network
+    restart: unless-stopped
+
+  # Grafana pour visualisation avancée
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+    depends_on:
+      - influxdb
+    networks:
+      - iot-network
+    restart: unless-stopped
+
+volumes:
+  nodered-data:
+  influx-data:
+  grafana-data:
+  mosquitto-data:
+  mosquitto-logs:
+
+networks:
+  iot-network:
+    driver: bridge

@@ -1,0 +1,27 @@
+# Core Data Science & ML
+numpy==1.24.3
+pandas==2.0.3
+scikit-learn==1.3.0
+matplotlib==3.7.2
+seaborn==0.12.2
+
+# API & Web
+Flask==2.3.2
+Flask-CORS==4.0.0
+FastAPI==0.100.0
+uvicorn==0.23.1
+pydantic==2.1.1
+
+# IoT & MQTT
+paho-mqtt==1.6.1
+requests==2.31.0
+
+# Model Serialization
+joblib==1.3.1
+pickle5==0.0.11
+
+# Deployment & Docker
+gunicorn==21.2.0
+
+# Utility
+python-dotenv==1.0.0
